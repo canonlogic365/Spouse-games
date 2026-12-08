@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scranton Superfan Showdown</title>
+<meta name="claude:search" content="A two-player superfan trivia game about the US TV comedy The Office, played together on one screen. Players pick questions from a category board, race through timed multiple-choice rounds, then wager in a final round. Each answer reveals the episode it comes from with a link to the scene. Styled like paper memos, manila folders and an office awards night.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a goofy, competitive office awards night — fun but tidy.
+   IDEA: a regional branch bulletin board — memos, manila folders, a gold paper award.
+   PICTURE: the board itself, a grid of manila folders pinned to cork; reveals are typed memos.
+   COLOUR and TYPE: corkboard brown ground, manila folder tan, paper white, copier-blue ink, red "approved" stamp. Special Elite typewriter titles, Libre Franklin body.
+   LAYOUT: scoreboard strip on top, board fills the screen, modals are memo sheets. */
+:root{color-scheme:light dark;
+--bg:light-dark(#b98d5e,#2b2118);--cork:light-dark(#c49a69,#33281d);
+--folder:light-dark(#e9cf94,#6b5530);--folder2:light-dark(#d9b871,#58452a);
+--paper:light-dark(#fffdf6,#1d1a16);--ink:light-dark(#1d2433,#efe9dc);--soft:light-dark(#5b6170,#b8b0a0);
+--blue:light-dark(#1f4fa3,#8fb3ff);--red:light-dark(#b8282e,#ff7a7a);--gold:light-dark(#c99a1c,#e8c35a);--line:light-dark(#d9d2c0,#3a352d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;min-height:100vh}
+h1,h2,h3,.tw{font-family:"Special Elite","Courier New",monospace;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;color:#fffdf6;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.round{color:#fffdf6;opacity:.9;font-size:14px}
+.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.sc{background:var(--paper);border-radius:4px;padding:10px 14px;box-shadow:0 3px 0 rgba(0,0,0,.25);display:flex;justify-content:space-between;align-items:center;border-top:6px solid var(--line);transition:border-color .2s}
+.sc.on{border-top-color:var(--blue)}.sc .n{font-weight:800;font-size:17px}.sc .p{font:28px "Special Elite",monospace;white-space:nowrap}
+.sc small{display:block;color:var(--soft);font-size:13px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cat{background:var(--paper);padding:10px 6px;text-align:center;font:15px/1.15 "Special Elite",monospace;min-height:64px;display:flex;align-items:center;justify-content:center;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.25);transform:rotate(-.6deg)}
+.cat:nth-child(2n){transform:rotate(.7deg)}
+.tile{position:relative;border:0;cursor:pointer;min-height:72px;border-radius:3px 12px 3px 3px;background:linear-gradient(var(--folder),var(--folder2));color:var(--blue);font:clamp(20px,2.6vw,30px) "Special Elite",monospace;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .15s}
+.tile::before{content:"";position:absolute;top:-7px;left:8px;width:42%;height:9px;background:var(--folder);border-radius:4px 4px 0 0}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px)}
+.tile:disabled{background:rgba(0,0,0,.12);box-shadow:none;cursor:default;color:transparent;transform:none}.tile:disabled::before{display:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ok{background:#2f7d43;border-color:#2f7d43;color:#fff}.btn.no{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.memo{background:var(--paper);max-width:780px;margin:0 auto;padding:clamp(18px,3vw,34px);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-position:0 90px}
+.memo .hd{font:14px "Special Elite",monospace;color:var(--soft);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px;display:grid;gap:2px}
+.memo h2{font-size:clamp(22px,3vw,32px);line-height:1.2;margin:6px 0 18px}
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.72);display:none;overflow:auto;padding:4vh 12px;z-index:5}
+.overlay.show{display:block}
+.stamp{position:absolute;right:18px;top:14px;transform:rotate(8deg);border:3px solid var(--red);color:var(--red);font:18px "Special Elite",monospace;padding:2px 10px;border-radius:4px;opacity:.85}
+.ans{font-size:21px;font-weight:800;margin:4px 0 10px}
+.ev{border-left:4px solid var(--gold);padding:8px 14px;margin:14px 0;background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.ev a{color:var(--blue);font-weight:600}.ev .k{font-size:13px;color:var(--soft)}
+.timer{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 16px}.timer i{display:block;height:100%;background:var(--blue);width:100%}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.opt{padding:12px;border:2px solid var(--line);border-radius:4px;background:var(--paper);font-weight:600;display:flex;gap:10px;align-items:center}
+.opt b{font:16px "Special Elite",monospace;color:var(--soft);white-space:nowrap}
+.opt.right{border-color:#2f7d43;background:color-mix(in srgb,#2f7d43 14%,var(--paper))}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.pad{border:2px dashed var(--line);border-radius:6px;padding:10px}.pad h3{margin:0 0 6px;font-size:17px}
+.pad .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pad .keys button{min-height:44px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:4px;font:16px "Special Elite",monospace}
+.pad.locked .keys button{opacity:.4}.pad .st{font-size:14px;color:var(--soft);min-height:22px}
+label{font-weight:600;display:block;margin:10px 0 4px}
+input{font:16px inherit;min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);width:100%}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.hero svg{width:100%;max-height:340px}
+.note{font-size:13px;color:var(--soft)}
+ul.how{padding-left:20px;margin:8px 0}
+@media(max-width:820px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{display:none}.tile{font-size:15px;min-height:64px;padding:6px}.tile span{display:block;font:11px/1.2 "Libre Franklin",sans-serif;color:var(--ink);opacity:.75}}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.pads{grid-template-columns:1fr}.sc .p{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Scranton Superfan Showdown</h1><div class="round" id="roundLbl">Setup</div></header>
+<div class="scores" id="scores" hidden></div>
+<main id="main"></main>
+</div>
+<div class="overlay" id="ov" role="dialog" aria-modal="true"><div id="ovIn"></div></div>
+<script>
+{
+const YT=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent("The Office "+q);
+const W=id=>"https://www.youtube.com/watch?v="+id;
+// clip: verified watch URL (found via search, title matched). search: YouTube search fallback.
+const CATS=[
+{name:"Cold Opens",qs:[
+{v:200,q:"Before the show ever had cold opens, the pilot gave us Jim's first great prank. What does he encase Dwight's stapler in?",a:"Jell-O",ep:"S1E1 \"Pilot\"",s:YT("stapler in jello pilot")},
+{v:400,q:"Season 6 opens with three men leaping around the office yelling one word. Name all three jumpers.",a:"Michael, Dwight and Andy (\"Parkour!\")",ep:"S6E1 \"Gossip\"",s:YT("parkour cold open gossip")},
+{v:600,q:"During Dwight's fire drill, Angela gets something out of the room by throwing it up into the ceiling tiles. What?",a:"Her cat (Bandit)",ep:"S5E14 \"Stress Relief\"",c:W("PS2Kxmjk7uc")},
+{v:800,q:"The Season 7 premiere opens with a one-take office lip dub. Name the song AND the band.",a:"\"Nobody But Me\" by The Human Beinz",ep:"S7E1 \"Nepotism\"",c:W("WJHFbAcSCew")},
+{v:1000,q:"Kevin's chili talking head: according to Kevin, what's 'the trick' to his famous chili?",a:"Undercook the onions (everybody is going to get to know each other in the pot)",ep:"S5E26 \"Casual Friday\"",c:W("bTEm0q-VMmg")}]},
+{name:"Who Said It?",qs:[
+{v:200,q:"\"___ is not a joke, Jim! Millions of families suffer every year!\" Fill in the blank AND name who's yelling.",a:"\"Identity theft\" — Dwight (at Jim dressed as Dwight)",ep:"S3E21 \"Product Recall\"",c:W("ebwopr2fSqA")},
+{v:400,q:"\"I'm not superstitious, but I am a little stitious.\" Name the speaker AND the episode.",a:"Michael — \"Fun Run\"",ep:"Season 4 premiere, \"Fun Run\"",c:W("39uoolmtjSA")},
+{v:600,q:"\"I DECLARE BANKRUPTCY!\" Name the speaker AND the episode.",a:"Michael — \"Money\"",ep:"Season 4, \"Money\" (the two-parter)",c:W("C-m3RtoguAQ")},
+{v:800,q:"\"Did I stutter?\" Who says it, and to whom?",a:"Stanley, to Michael",ep:"Season 4, \"Did I Stutter?\"",c:W("4Gm5jNvVSUc")},
+{v:1000,q:"\"___ is the best thing ever. Anyone in the world can write anything they want about any subject, so you know you are getting the best possible information.\" Fill the blank AND name the episode.",a:"Wikipedia — \"The Negotiation\"",ep:"S3E19 \"The Negotiation\"",c:W("aOh9E4Yq_YQ")}]},
+{name:"Minor Characters",qs:[
+{v:200,q:"Who is the consultant Michael sabotages with his own 'diversity' seminar?",a:"Mr. Brown",ep:"S1E2 \"Diversity Day\"",s:YT("diversity day Mr Brown")},
+{v:400,q:"Dwight's cousin first shows up in Ryan's initiation at the beet farm. Name him.",a:"Mose",ep:"S3E5 \"Initiation\"",s:YT("Mose initiation Ryan Schrute farms")},
+{v:600,q:"Katy (yes, that actress) is allowed to set up shop in the office. What is she selling?",a:"Purses",ep:"S1E6 \"Hot Girl\"",c:W("bDynTALUc84")},
+{v:800,q:"Pam's mom ends up on a date with Michael. What's her first name?",a:"Helene",ep:"Season 6, \"Double Date\"",s:YT("Michael dates Pam's mom Helene")},
+{v:1000,q:"At the dinner party, Jan blasts a song she claims is about 'nothing'. Who wrote it?",a:"Hunter, her former assistant (\"That One Night\")",ep:"Season 4, \"Dinner Party\"",c:W("4H8Gcvkqwjk")}]},
+{name:"Deep Episode Details",qs:[
+{v:200,q:"Jim and Pam hand out medals for the Office Olympics. What are the medals made of?",a:"Yogurt lids (from Michael's Yoplait)",ep:"S2E3 \"Office Olympics\"",s:YT("office olympics yogurt lid medals")},
+{v:400,q:"Jan's candle business that she's trying to get off the ground: what's it called?",a:"Serenity by Jan",ep:"Season 4, \"Dinner Party\"",s:YT("Serenity by Jan candles")},
+{v:600,q:"Diversity Day kicks off because Michael re-enacted which comedian's routine?",a:"Chris Rock",ep:"S1E2 \"Diversity Day\"",s:YT("diversity day Chris Rock routine")},
+{v:800,q:"In Threat Level Midnight, what's the name of Dwight's character?",a:"Agent Samuel L. Chang",ep:"S7E17 \"Threat Level Midnight\"",c:W("7iPyz6Yqwl4")},
+{v:1000,q:"Michael can't pay the Scott's Tots their promised tuition. What does he give them instead?",a:"Lithium (laptop) batteries",ep:"S6E12 \"Scott's Tots\"",c:W("O4Jakg2iN2c")}]},
+{name:"Dundies & Holidays",qs:[
+{v:200,q:"What Dundie does Pam receive in Season 2?",a:"Whitest Sneakers",ep:"S2E1 \"The Dundies\"",c:W("WjaTCigh8P8")},
+{v:400,q:"After the Dundies, Pam is banned from which establishment?",a:"Chili's",ep:"S2E1 \"The Dundies\"",c:W("6aL6msCYF5I")},
+{v:600,q:"What's the sold-out toy Dwight hoards and sells to frantic parents?",a:"Princess Unicorn",ep:"S5E11 \"Moroccan Christmas\"",c:W("jjxD7abrlv8")},
+{v:800,q:"Jim's Secret Santa teapot for Pam has extras tucked inside. Name any TWO.",a:"Any two: Boggle timer, his high school yearbook photo, a hot sauce packet, a folded note",ep:"S2E10 \"Christmas Party\"",c:W("5zK80BaSReA")},
+{v:1000,q:"Secret Santa had a $20 limit. How much did Michael's iPod for Ryan cost?",a:"$400",ep:"S2E10 \"Christmas Party\"",s:YT("Christmas party Michael iPod Ryan $400")}]},
+{name:"Road Trips",qs:[
+{v:200,q:"Michael and Jan come back from vacation and a photo exposes the trip. Where did they go?",a:"Jamaica",ep:"S3E12 \"Back from Vacation\"",s:YT("back from vacation Jamaica photo")},
+{v:400,q:"Who plays boat captain on the Booze Cruise, and what's his character's name?",a:"Captain Jack (Rob Riggle)",ep:"S2E11 \"Booze Cruise\"",s:YT("booze cruise captain jack")},
+{v:600,q:"Dwight insists on driving to rescue Michael from his injury. What happens on the way?",a:"He crashes into a pole and gets a concussion",ep:"S2E12 \"The Injury\"",c:W("0hwQr-pkf9c")},
+{v:800,q:"In what city do Jim and Pam get married?",a:"Niagara Falls",ep:"S6E4/5 \"Niagara\"",c:W("Z8EYXTok2E8")},
+{v:1000,q:"Jim and Pam stay at Schrute Farms' bed & breakfast. Which themed room do they get?",a:"Irrigation (other rooms: America, Nighttime)",ep:"Season 4, \"Money\"",c:W("sFkLbj789OQ")}]}
+];
+const RAPID=[
+{q:"Michael's breakaway paper company: what is it called?",o:["Dunder Mifflin Infinity","Michael Scott Paper Company","Scranton Paper Works","Prince Family Paper"],a:1,ep:"S5E23 \"The Michael Scott Paper Company\"",s:YT("Michael Scott Paper Company")},
+{q:"Which Dundie goes to Ryan in Season 2?",o:["Fine Work","Hottest in the Office","Busiest Beaver","Tight-Ass"],a:1,ep:"S2E1 \"The Dundies\"",c:W("WjaTCigh8P8")},
+{q:"What does Michael burn his foot on?",o:["A toaster oven","A curling iron","A George Foreman Grill","A space heater"],a:2,ep:"S2E12 \"The Injury\"",c:W("UryZGjRIn6c")},
+{q:"Andy's college a cappella group is called…",o:["Here Comes Treble","The Big Red Notes","Cayuga's Waiters","Nard Dogs"],a:0,ep:"S9 \"Here Comes Treble\"",s:YT("Here Comes Treble Andy a cappella")},
+{q:"Karen leaves Scranton to run which branch?",o:["Stamford","Nashua","Utica","Albany"],a:2,ep:"Season 4, \"Branch Wars\"",s:YT("branch wars Utica Karen")},
+{q:"Jim and Pam's first baby is named…",o:["Cece","Penny","Phillip","Astrid"],a:0,ep:"S6 \"The Delivery\"",s:YT("the delivery Cece born")},
+{q:"Who sets her hair on fire at the Moroccan Christmas party?",o:["Kelly","Phyllis","Angela","Meredith"],a:3,ep:"S5E11 \"Moroccan Christmas\"",s:YT("Meredith hair on fire Moroccan Christmas")},
+{q:"Which of Michael's rumors in 'Gossip' turns out to be TRUE?",o:["Stanley's affair","Oscar is straight","Pam is pregnant","Andy is gay"],a:2,ep:"S6E1 \"Gossip\"",s:YT("gossip Pam pregnant rumor")},
+{q:"What does Michael order at Chili's while closing the county deal?",o:["Baby back ribs","Awesome Blossom","Fajitas","Southwestern eggrolls"],a:1,ep:"S2E7 \"The Client\"",s:YT("the client awesome blossom Chili's")},
+{q:"Andy's nickname for Jim is…",o:["Big Tuna","Jimbo","Halpo","Tall Drink"],a:0,ep:"Season 3 (Stamford arc onward)",s:YT("Andy Big Tuna")}
+];
+const FINAL={cat:"Weddings",q:"Jim and Pam's wedding party dances down the aisle at the church. Name the song AND the artist.",a:"\"Forever\" by Chris Brown",ep:"S6E4/5 \"Niagara\"",c:W("-gjwQ-7GmVk")};
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S;
+const fresh=()=>({stage:"setup",names:["Player 1","Player 2"],pts:[0,0],turn:0,used:[],dd:Math.floor(Math.random()*30),ri:0,wag:[0,0]});
+try{S=JSON.parse(localStorage.getItem("ssd-state"))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem("ssd-state",JSON.stringify(S))}catch(e){}};
+const evid=x=>`<div class="ev"><div class="k">Evidence</div><div><b>${esc(x.ep)}</b></div>${x.c?`<a href="${x.c}" target="_blank" rel="noopener">▶ Watch the scene on YouTube</a>`:`<a href="${x.s}" target="_blank" rel="noopener">Search YouTube for this scene</a> <span class="k">(no confirmed clip, opens a search)</span>`}</div>`;
+const ov=h=>{$("#ovIn").innerHTML=h;$("#ov").classList.add("show");const b=$("#ovIn button,#ovIn input");b&&b.focus()};
+const close=()=>$("#ov").classList.remove("show");
+function scores(){const el=$("#scores");el.hidden=S.stage==="setup";el.innerHTML=S.names.map((n,i)=>`<div class="sc ${S.stage==="board"&&S.turn===i?"on":""}"><div><div class="n">${esc(n)}</div><small>${S.stage==="board"&&S.turn===i?"Your pick":"&nbsp;"}</small></div><div class="p">${S.pts[i]}</div></div>`).join("")}
+function render(){save();scores();const m=$("#main");
+$("#roundLbl").textContent={setup:"Setup",board:"Round 1 · The Board",rapidIntro:"Round 2 · Rapid-Fire Reviews",rapid:"Round 2 · Rapid-Fire Reviews",final:"Final Dundie",end:"Awards Night"}[S.stage];
+if(S.stage==="setup"){m.innerHTML=`<div class="memo"><div class="stamp">CONFIDENTIAL</div><div class="hd"><span>TO: The two biggest fans in the branch</span><span>FROM: Regional Management</span><span>RE: Mandatory fun</span></div>
+<div class="hero"><div><h2>Superfan-level trivia. Bring receipts.</h2>
+<ul class="how"><li><b>Round 1, The Board:</b> take turns picking folders. Answer out loud, reveal, and the host (honor system) scores it. A miss can be stolen for half. One folder hides a <b>Dundie Double</b> wager.</li>
+<li><b>Round 2, Rapid-Fire:</b> 10 questions, 15 seconds, both answer at once on keys. Faster right answers earn more.</li>
+<li><b>Final Dundie:</b> secret wager, one question, winner takes the trophy.</li></ul>
+<p class="note">Every answer shows its episode, plus a YouTube link to the scene where one was found.</p></div>
+<svg viewBox="0 0 200 240" aria-label="Gold paper award trophy"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8a6a12"/><stop offset=".45" stop-color="#f3d36b"/><stop offset="1" stop-color="#a47c16"/></linearGradient></defs>
+<ellipse cx="100" cy="228" rx="70" ry="9" fill="rgba(0,0,0,.25)"/><rect x="45" y="190" width="110" height="34" rx="3" fill="#3a2a1a"/><rect x="52" y="198" width="96" height="18" fill="#e9cf94"/><text x="100" y="211" text-anchor="middle" font-family="Special Elite,monospace" font-size="11" fill="#1d2433">WORLD'S BEST FAN</text>
+<rect x="88" y="150" width="24" height="42" fill="url(#g)"/><circle cx="100" cy="70" r="22" fill="url(#g)"/><path d="M66 150 Q70 100 100 96 Q130 100 134 150Z" fill="url(#g)"/><path d="M78 108 L44 58 L52 52 L88 100Z" fill="url(#g)"/><path d="M122 108 L156 58 L148 52 L112 100Z" fill="url(#g)"/><circle cx="46" cy="52" r="8" fill="url(#g)"/><circle cx="154" cy="52" r="8" fill="url(#g)"/></svg></div>
+<form id="f"><div class="pads"><div><label for="n1">Player 1</label><input id="n1" value="${esc(S.names[0])}" maxlength="18"></div><div><label for="n2">Player 2</label><input id="n2" value="${esc(S.names[1])}" maxlength="18"></div></div>
+<div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Start the meeting</button></div></form></div>`;
+$("#f").onsubmit=e=>{e.preventDefault();S.names=[$("#n1").value.trim()||"Player 1",$("#n2").value.trim()||"Player 2"];S.stage="board";render()};return}
+if(S.stage==="board"){let h='<div class="board">'+CATS.map(c=>`<div class="cat">${esc(c.name)}</div>`).join("");
+for(let r=0;r<5;r++)for(let c=0;c<6;c++){const id=c*5+r,u=S.used.includes(id);h+=`<button class="tile" data-id="${id}" ${u?"disabled":""} aria-label="${esc(CATS[c].name)} for ${CATS[c].qs[r].v}">${u?"":CATS[c].qs[r].v}${u?"":`<span>${esc(CATS[c].name)}</span>`}</button>`}
+h+=`</div><div class="row" style="margin-top:16px;justify-content:space-between"><span class="note" style="color:#fffdf6">${30-S.used.length} folders left</span><span class="row"><button class="btn" id="skip">Skip to Round 2</button><button class="btn" id="reset">New game</button></span></div>`;
+m.innerHTML=h;m.querySelectorAll(".tile").forEach(b=>b.onclick=()=>openQ(+b.dataset.id));$("#skip").onclick=()=>{S.stage="rapidIntro";render()};$("#reset").onclick=resetAsk;return}
+if(S.stage==="rapidIntro"){m.innerHTML=`<div class="memo"><div class="hd"><span>RE: Rapid-Fire Reviews</span></div><h2>10 questions. 15 seconds each. Both of you answer at once.</h2>
+<div class="pads"><div class="pad"><h3>${esc(S.names[0])}</h3>Keys <b>A S D F</b> or tap your buttons</div><div class="pad"><h3>${esc(S.names[1])}</h3>Keys <b>H J K L</b> or tap your buttons</div></div>
+<p>Right answer: 500 points plus up to 500 more for speed. Wrong or no answer: nothing. Answers stay hidden until both lock in.</p><button class="btn pri" id="go">Start round</button></div>`;$("#go").onclick=()=>{S.stage="rapid";S.ri=0;render()};return}
+if(S.stage==="rapid"){rapidQ();return}
+if(S.stage==="final"){finalWager();return}
+if(S.stage==="end"){const w=S.pts[0]===S.pts[1]?-1:(S.pts[0]>S.pts[1]?0:1);m.innerHTML=`<div class="memo" style="text-align:center"><div class="stamp">APPROVED</div><h2>${w<0?"It's a tie. You both get a Dundie.":esc(S.names[w])+" wins the Dundie for Biggest Superfan"}</h2><p class="tw" style="font-size:22px">${esc(S.names[0])} ${S.pts[0]} · ${esc(S.names[1])} ${S.pts[1]}</p><button class="btn pri" id="again">Play again</button></div>`;$("#again").onclick=()=>{const n=S.names;S=fresh();S.names=n;S.stage="board";render()}}}
+function resetAsk(){ov(`<div class="memo"><h2>Start a new game?</h2><p>Scores and used folders will be cleared.</p><div class="row"><button class="btn no" id="y">Yes, reset</button><button class="btn" id="n">Cancel</button></div></div>`);$("#y").onclick=()=>{S=fresh();close();render()};$("#n").onclick=close}
+function openQ(id){const c=CATS[Math.floor(id/5)],x=c.qs[id%5],p=S.turn,o=1-p;
+const ask=v=>{ov(`<div class="memo"><div class="hd"><span>CATEGORY: ${esc(c.name)}</span><span>FOR: ${esc(S.names[p])} · ${v} points</span></div><h2>${esc(x.q)}</h2><p class="note">Say your answer out loud, then reveal.</p><button class="btn pri" id="rev">Reveal answer</button><div id="after"></div></div>`);
+$("#rev").onclick=()=>{$("#rev").remove();$("#after").innerHTML=`<div class="ans">${esc(x.a)}</div>${evid(x)}<div class="row"><button class="btn ok" id="r">${esc(S.names[p])} got it (+${v})</button><button class="btn no" id="w">Missed it</button></div>`;
+$("#r").onclick=()=>done(p,v);$("#w").onclick=()=>{$("#after .row").innerHTML=`<span>Steal for ${Math.floor(v/2)}?</span><button class="btn ok" id="st">${esc(S.names[o])} had it</button><button class="btn" id="ns">Nobody</button>`;$("#st").onclick=()=>done(o,Math.floor(v/2));$("#ns").onclick=()=>done(-1,0)}}};
+const done=(who,v)=>{if(who>=0)S.pts[who]+=v;if(id===S.dd&&who!==p&&ddw)S.pts[p]-=ddw;S.used.push(id);S.turn=o;close();if(S.used.length===30)S.stage="rapidIntro";render()};
+let ddw=0;if(id===S.dd){const max=Math.max(S.pts[p],1000);ov(`<div class="memo"><div class="stamp">DUNDIE DOUBLE</div><h2>${esc(S.names[p])}, you found the Dundie Double.</h2><p>Category: <b>${esc(c.name)}</b>. Wager up to ${max}. Miss it and you lose the wager.</p><label for="wg">Your wager</label><input id="wg" type="number" min="0" max="${max}" value="${Math.min(500,max)}"><div class="row" style="margin-top:12px"><button class="btn pri" id="ok">Lock it in</button></div></div>`);
+$("#ok").onclick=()=>{ddw=Math.max(0,Math.min(max,Math.floor(+$("#wg").value||0)));ask(ddw)}}else ask(x.v)}
+let tmr=null;
+function rapidQ(){const x=RAPID[S.ri],L="ABCD",K=[["a","s","d","f"],["h","j","k","l"]];let pick=[null,null],t0=performance.now(),dur=15000,over=false;
+$("#main").innerHTML=`<div class="memo"><div class="hd"><span>RAPID-FIRE ${S.ri+1} of ${RAPID.length}</span></div><h2>${esc(x.q)}</h2><div class="timer"><i id="bar"></i></div>
+<div class="opts">${x.o.map((t,i)=>`<div class="opt" id="o${i}"><b>${L[i]}</b>${esc(t)}</div>`).join("")}</div>
+<div class="pads">${[0,1].map(p=>`<div class="pad" id="pd${p}"><h3>${esc(S.names[p])}</h3><div class="keys">${[0,1,2,3].map(i=>`<button data-p="${p}" data-i="${i}" aria-label="${esc(S.names[p])} picks ${L[i]}">${L[i]} <small>(${K[p][i].toUpperCase()})</small></button>`).join("")}</div><div class="st" id="st${p}">Waiting…</div></div>`).join("")}</div><div id="after"></div></div>`;
+const lock=(p,i)=>{if(over||pick[p])return;pick[p]={i,t:performance.now()-t0};$("#pd"+p).classList.add("locked");$("#st"+p).textContent="Locked in";if(pick[0]&&pick[1])finish()};
+document.querySelectorAll(".pad .keys button").forEach(b=>b.onclick=()=>lock(+b.dataset.p,+b.dataset.i));
+document.onkeydown=e=>{const k=e.key.toLowerCase();[0,1].forEach(p=>{const i=K[p].indexOf(k);if(i>=0)lock(p,i)})};
+const tick=()=>{const el=performance.now()-t0,b=$("#bar");if(b)b.style.width=Math.max(0,100-el/dur*100)+"%";if(el>=dur)finish();else tmr=requestAnimationFrame(tick)};tmr=requestAnimationFrame(tick);
+function finish(){if(over)return;over=true;cancelAnimationFrame(tmr);document.onkeydown=null;$("#o"+x.a).classList.add("right");
+const res=[0,1].map(p=>{const k=pick[p];if(!k)return[0,"No answer"];if(k.i!==x.a)return[0,"Picked "+L[k.i]+", wrong"];const g=500+Math.round(500*Math.max(0,1-k.t/dur));S.pts[p]+=g;return[g,"Correct in "+(k.t/1000).toFixed(1)+"s, +"+g]});
+res.forEach((r,p)=>$("#st"+p).textContent=r[1]);scores();
+$("#after").innerHTML=evid(x)+`<button class="btn pri" id="nx">${S.ri+1<RAPID.length?"Next question":"On to the Final Dundie"}</button>`;$("#nx").focus();
+$("#nx").onclick=()=>{S.ri++;if(S.ri>=RAPID.length){S.stage="final";S.wag=[null,null]}render()}}}
+function finalWager(){const m=$("#main");const p=S.wag[0]===null?0:S.wag[1]===null?1:2;
+if(p<2){const max=Math.max(S.pts[p],0);m.innerHTML=`<div class="memo"><div class="stamp">EYES ONLY</div><div class="hd"><span>FINAL DUNDIE · Category: ${esc(FINAL.cat)}</span></div><h2>${esc(S.names[p])}, enter your secret wager.</h2><p>${esc(S.names[1-p])}, look away. You can bet 0 to ${max}.</p><label for="fw">Wager</label><input id="fw" type="password" inputmode="numeric" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn pri" id="ok">Lock wager</button></div></div>`;
+$("#fw").focus();$("#ok").onclick=()=>{S.wag[p]=Math.max(0,Math.min(max,Math.floor(+$("#fw").value||0)));render()};return}
+m.innerHTML=`<div class="memo"><div class="hd"><span>FINAL DUNDIE · ${esc(FINAL.cat)}</span></div><h2>${esc(FINAL.q)}</h2><div class="timer"><i id="bar"></i></div><p class="note">30 seconds. Write your answers down secretly, then reveal.</p><button class="btn pri" id="rev">Reveal</button><div id="after"></div></div>`;
+const t0=performance.now();const tk=()=>{const b=$("#bar");if(!b)return;const pc=Math.max(0,100-(performance.now()-t0)/300);b.style.width=pc+"%";if(pc>0)tmr=requestAnimationFrame(tk)};tmr=requestAnimationFrame(tk);
+$("#rev").onclick=()=>{cancelAnimationFrame(tmr);$("#rev").remove();const r=[null,null];
+$("#after").innerHTML=`<div class="ans">${esc(FINAL.a)}</div>${evid(FINAL)}<div class="pads">${[0,1].map(i=>`<div class="pad"><h3>${esc(S.names[i])} wagered ${S.wag[i]}</h3><div class="row"><button class="btn ok" data-i="${i}" data-r="1">Right</button><button class="btn no" data-i="${i}" data-r="0">Wrong</button></div></div>`).join("")}</div>`;
+document.querySelectorAll("#after .pad button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(r[i]!==null)return;r[i]=+b.dataset.r;S.pts[i]+=r[i]?S.wag[i]:-S.wag[i];b.parentNode.innerHTML=r[i]?"Right, +"+S.wag[i]:"Wrong, −"+S.wag[i];scores();if(r[0]!==null&&r[1]!==null){S.stage="end";setTimeout(render,900)}})}}
+render();
+}
+</script>
+</body>
+</html>
